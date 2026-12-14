@@ -42,7 +42,7 @@ test('refuses to overwrite an existing file', () => {
 });
 
 test('explains an unknown kind or a missing name', () => {
-  assert.throws(() => create({ kind: 'gin', name: 'x', root: root() }), /whiskey, fragrance, rundown or top5/);
+  assert.throws(() => create({ kind: 'gin', name: 'x', root: root() }), /whiskey, fragrance, rundown, top5 or news/);
   assert.throws(() => create({ kind: 'whiskey', name: '', root: root() }), /Give it a name/);
 });
 
@@ -66,4 +66,17 @@ test('creates a Top 5 list with a rule to fill in and hand-set picks ready to sw
   assert.match(text, /^match: \{ accord: Vanilla \}/m);
   assert.match(text, /^# picks:/m);
   assert.match(text, /^publishDate: 2026-11-24$/m);
+});
+
+test('creates a news item named by its date, with the source lines ready to fill in', () => {
+  const root = mkdtempSync(join(tmpdir(), 'caskscents-new-'));
+  const { file, slug } = create({ kind: 'news', name: 'High West brings back Yippee Ki-Yay', root, today: '2026-12-13' });
+  assert.equal(slug, '2026-12-13-high-west-brings-back-yippee-ki-yay');
+  assert.equal(file, join(root, 'src', 'content', 'news', '2026-12-13-high-west-brings-back-yippee-ki-yay.md'));
+  const text = readFileSync(file, 'utf8');
+  assert.match(text, /^---\ndraft: true\ntitle: "High West brings back Yippee Ki-Yay"\n/);
+  assert.match(text, /^source: "/m);
+  assert.match(text, /^sourceUrl: "https:\/\/[a-z]/m);
+  assert.match(text, /^date: 2026-12-13\b/m);
+  assert.match(text, /^# releaseDate: /m);
 });

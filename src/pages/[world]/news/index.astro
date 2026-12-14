@@ -1,0 +1,78 @@
+---
+/** A world's news: releases still to come, then the latest items. */
+import Base from '../../../layouts/Base.astro';
+import NewsList from '../../../components/NewsList.astro';
+import { getNews } from '../../../lib/news-site.ts';
+import { worldTitle } from '../../../lib/paths.ts';
+import type { World } from '../../../lib/validate.ts';
+
+export function getStaticPaths() {
+  return [{ params: { world: 'whiskey' } }, { params: { world: 'fragrance' } }];
+}
+
+const world = Astro.params.world as World;
+const title = worldTitle(world);
+const news = (await getNews()).forWorld(world);
+---
+
+<Base
+  title={`${title} news`}
+  description={`What is happening in ${world}, and what is about to be released.`}
+  world={world}
+>
+  <header class="wrap head">
+    <p class="label">{title}</p>
+    <h1 class="display">News</h1>
+    <p class="intro">What is happening in {world}, and what is about to be released.</p>
+  </header>
+
+  <div class="wrap sections">
+    {news.empty && <p class="muted empty">No news right now. Check back soon.</p>}
+    {
+      news.comingUp.length > 0 && (
+        <section>
+          <h2 class="label">Coming up</h2>
+          <NewsList rows={news.comingUp} upcoming />
+        </section>
+      )
+    }
+    {
+      news.latest.length > 0 && (
+        <section>
+          <h2 class="label">Latest</h2>
+          <NewsList rows={news.latest} />
+        </section>
+      )
+    }
+    <p class="muted foot">News is gathered from the sources linked and checked before posting.</p>
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(1.75rem, 4vw, 3.5rem) 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  h1 {
+    font-size: var(--text-4xl);
+  }
+  .intro {
+    color: var(--bone-soft);
+    max-width: 36rem;
+  }
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 3.5rem);
+    padding-bottom: var(--section-pad);
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-weight: 400;
+  }
+  .foot {
+    font-size: var(--text-xs);
+  }
+</style>

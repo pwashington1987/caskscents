@@ -8,12 +8,13 @@ import BottleGrid from '../../components/BottleGrid.astro';
 import BottlePhoto from '../../components/BottlePhoto.astro';
 import { getSite } from '../../lib/site.ts';
 import { getTop5 } from '../../lib/top5-lists.ts';
+import { getNews } from '../../lib/news-site.ts';
 import { listFor } from '../../lib/views.ts';
 import { rundownView } from '../../lib/rundown-view.ts';
 import { FACETS, facetLabel, groupBy } from '../../lib/taxonomy.ts';
 import { href } from '../../lib/href.ts';
 import { plural } from '../../lib/labels.ts';
-import { browsePath, rundownPath, rundownsPath, shelfPath, top5IndexPath, top5Path, worldTitle } from '../../lib/paths.ts';
+import { browsePath, rundownPath, rundownsPath, shelfPath, top5IndexPath, top5Path, newsPath, worldTitle } from '../../lib/paths.ts';
 import type { World } from '../../lib/validate.ts';
 
 export function getStaticPaths() {
@@ -44,6 +45,7 @@ const browse = FACETS[world]
   }))
   .filter((b) => b.groups.length > 0);
 
+const headlines = (await getNews()).forWorld(world).headlines.slice(0, 3);
 const allLists = (await getTop5()).forWorld(world);
 const lists = allLists.slice(0, 4);
 
@@ -106,6 +108,31 @@ const tagline = world === 'whiskey' ? 'What is in the glass' : 'What is on the s
       )
     }
   </section>
+
+  {
+    headlines.length > 0 && (
+      <section class="section wrap rundowns">
+        <div class="rundowns-intro">
+          <h2 class="display">News</h2>
+          <p class="muted">What is happening, and what is about to be released.</p>
+          <a class="all" href={href(newsPath(world))}>All news</a>
+        </div>
+        <ol>
+          {headlines.map((row, index) => (
+            <li>
+              <a href={`${href(newsPath(world))}#${row.id}`}>
+                <span class="number muted">{String(index + 1).padStart(2, '0')}</span>
+                <span class="display rundown-title">{row.title}</span>
+                <span class="muted count">
+                  {row.whenLabel} · {row.source}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
 
   {
     moreRundowns.length > 0 && (

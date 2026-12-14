@@ -214,4 +214,23 @@ const top5 = defineCollection({
   }),
 });
 
-export const collections = { whiskeys, fragrances, rundowns, pages, top5 };
+/**
+ * News: one short, approved item per file. The text under the settings block
+ * is what the site shows. Length, the source link and dates are checked when
+ * the site builds, in src/lib/news.ts.
+ */
+const news = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
+  schema: z.object({
+    title: z.string().min(1).max(110, 'Keep the headline to one line (110 characters).'),
+    category: z.enum(['whiskey', 'fragrance']),
+    kind: z.enum(['release', 'news']).default('news'),
+    source: z.string().min(1, 'Name the outlet or brand the story came from.'),
+    sourceUrl: z.string().url('Paste the full address of the story, starting with https://'),
+    date: z.coerce.date(),
+    releaseDate: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { whiskeys, fragrances, rundowns, pages, top5, news };

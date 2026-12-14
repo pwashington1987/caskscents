@@ -6,7 +6,8 @@
 import BottleCard from './BottleCard.astro';
 import { href } from '../lib/href.ts';
 import { plural } from '../lib/labels.ts';
-import { rundownPath, worldPath, worldTitle } from '../lib/paths.ts';
+import { newsPath, rundownPath, worldPath, worldTitle } from '../lib/paths.ts';
+import type { NewsRow } from '../lib/news.ts';
 import type { RundownView } from '../lib/rundown-view.ts';
 import type { Listed } from '../lib/views.ts';
 import type { World } from '../lib/validate.ts';
@@ -14,10 +15,12 @@ interface Props {
   world: World;
   rundown?: { id: string; view: RundownView };
   reviews: Listed[];
+  /** The newest headlines for this world. */
+  news?: NewsRow[];
 }
-const { world, rundown, reviews } = Astro.props;
+const { world, rundown, reviews, news = [] } = Astro.props;
 const title = worldTitle(world);
-const empty = !rundown && reviews.length === 0;
+const empty = !rundown && reviews.length === 0 && news.length === 0;
 ---
 
 <section class="column" data-world={world}>
@@ -48,6 +51,29 @@ const empty = !rundown && reviews.length === 0;
           </li>
         ))}
       </ul>
+    )
+  }
+
+  {
+    news.length > 0 && (
+      <div class="news">
+        <div class="top">
+          <h4 class="muted news-heading">News</h4>
+          <a class="all" href={href(newsPath(world))}>All news</a>
+        </div>
+        <ul>
+          {news.map((row) => (
+            <li>
+              <a href={`${href(newsPath(world))}#${row.id}`}>
+                <span class="headline">{row.title}</span>
+                <span class="muted when">
+                  {row.whenLabel} · {row.source}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     )
   }
 </section>
@@ -110,6 +136,35 @@ const empty = !rundown && reviews.length === 0;
   .pick {
     font-size: var(--text-sm);
     color: var(--accent-text);
+  }
+  .news-heading {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .news a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--rule);
+    color: var(--bone);
+  }
+  .news li:last-child a {
+    border-bottom: 1px solid var(--rule);
+  }
+  .headline {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    transition: color 200ms var(--ease);
+  }
+  .news a:hover .headline {
+    color: var(--accent-text);
+  }
+  .when {
+    font-size: var(--text-xs);
   }
   .rows li:last-child {
     border-bottom: 1px solid var(--rule);

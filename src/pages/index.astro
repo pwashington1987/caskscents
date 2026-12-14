@@ -8,12 +8,14 @@ import HeroGateway from '../components/HeroGateway.astro';
 import LatestColumn from '../components/LatestColumn.astro';
 import EmailSignup from '../components/EmailSignup.astro';
 import { getSite } from '../lib/site.ts';
+import { getNews } from '../lib/news-site.ts';
 import { listFor } from '../lib/views.ts';
 import { rundownView } from '../lib/rundown-view.ts';
 import { href } from '../lib/href.ts';
 import type { World } from '../lib/validate.ts';
 
 const site = await getSite();
+const newsSite = await getNews();
 const column = (world: World) => {
   const items = listFor(site, world);
   const viewById = new Map(items.map((i) => [i.id, i.view]));
@@ -21,6 +23,7 @@ const column = (world: World) => {
   return {
     world,
     reviews: items.slice(0, 3),
+    news: newsSite.forWorld(world).headlines.slice(0, 2),
     rundown: latest && {
       id: latest.id,
       view: rundownView(

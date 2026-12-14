@@ -57,3 +57,12 @@ test('a Top 5 list is filed under its own kind', () => {
   assert.match(xml, /<title>Top 5: Vanilla fragrances<\/title>/);
   assert.match(xml, /<category>Top 5<\/category>/);
 });
+
+test('a news item is filed under its own kind', () => {
+  const xml = buildFeed({
+    ...base,
+    items: [{ title: 'A new bottle', link: 'https://caskscents.com/whiskey/news/#a', description: 'Out now.', date: new Date('2026-12-10T00:00:00Z'), kind: 'News' }],
+  });
+  assert.match(xml, /<category>News<\/category>/);
+  assert.match(xml, /<link>https:\/\/caskscents.com\/whiskey\/news\/#a<\/link>/);
+});

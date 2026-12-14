@@ -4,7 +4,7 @@ export type FeedItem = {
   link: string;
   description: string;
   date: Date;
-  kind: 'Review' | 'Rundown' | 'Top 5';
+  kind: 'Review' | 'Rundown' | 'Top 5' | 'News';
 };
 
 const MAX_ITEMS = 30;

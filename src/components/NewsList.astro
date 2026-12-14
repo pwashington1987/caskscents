@@ -1,0 +1,114 @@
+---
+/**
+ * A list of news items: the day, the headline, one to three sentences and
+ * the source. The text is printed as plain text, never as markup.
+ */
+import type { NewsRow } from '../lib/news.ts';
+interface Props {
+  rows: NewsRow[];
+  /** Coming-up rows show their release day in the accent color. */
+  upcoming?: boolean;
+}
+const { rows, upcoming = false } = Astro.props;
+---
+
+<ul class={`news ${upcoming ? 'upcoming' : ''}`}>
+  {
+    rows.map((row) => (
+      <li id={row.id}>
+        <p class="when">
+          <span class="day">{row.whenLabel}</span>
+          {row.kind === 'release' && !upcoming && <span class="muted tag">Release</span>}
+        </p>
+        <div class="body">
+          <h3 class="display title">{row.title}</h3>
+          <p class="text">{row.text}</p>
+          <p class="source">
+            <span class="muted">Source:</span>
+            <a href={row.sourceUrl} target="_blank" rel="noopener">
+              {row.source}
+              <span aria-hidden="true"> ↗</span>
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .news {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    display: grid;
+    gap: 0.375rem 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--rule);
+    /* A link to one item lands with the item clear of the top of the screen. */
+    scroll-margin-top: 1.5rem;
+  }
+  li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  li:target .title {
+    color: var(--accent-text);
+  }
+  .when {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ash-light);
+  }
+  .upcoming .day {
+    color: var(--accent-text);
+  }
+  .tag {
+    font-family: var(--font-body);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 44rem;
+  }
+  .title {
+    font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+    line-height: 1.18;
+  }
+  .text {
+    line-height: 1.6;
+    color: var(--bone-soft);
+  }
+  .source {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+  }
+  .source a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gold);
+  }
+  .source a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 720px) {
+    li {
+      grid-template-columns: 8.5rem 1fr;
+    }
+    .when {
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-top: 0.5rem;
+    }
+  }
+</style>

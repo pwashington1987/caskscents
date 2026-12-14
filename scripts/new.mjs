@@ -6,13 +6,14 @@
  *   npm run new fragrance "Rouge Smoking"
  *   npm run new rundown "The Islay Peat Showdown"
  *   npm run new top5 "Vanilla fragrances"
+ *   npm run new news "A distillery announces a new bottle"
  *
  * The new file is marked draft, so it never publishes until you remove that line.
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const FOLDERS = { whiskey: 'whiskeys', fragrance: 'fragrances', rundown: 'rundowns', top5: 'top5' };
+const FOLDERS = { whiskey: 'whiskeys', fragrance: 'fragrances', rundown: 'rundowns', top5: 'top5', news: 'news' };
 
 export function slugify(name) {
   return name
@@ -158,14 +159,30 @@ match: { accord: Vanilla }
 publishDate: ${today}
 ---
 `,
+
+  news: (name, today) => `---
+draft: true
+title: ${quote(name)}
+category: whiskey              # whiskey or fragrance
+kind: news                     # news, or release for a new bottle
+source: "Name of the outlet or brand"
+sourceUrl: "https://example.com/the-story"   # the full address of the story
+date: ${today}               # the day the story ran
+# releaseDate: ${today}      # for a release with an announced date: it shows under "Coming up" until that day
+---
+
+One to three sentences in your own words, about 60 words at most. Never copy the source's text.
+`,
 };
 
 export function create({ kind, name, root = process.cwd(), today = new Date().toISOString().slice(0, 10) }) {
   const folder = FOLDERS[kind];
   if (!folder) {
-    throw new Error(`"${kind}" is not something I can create. Use whiskey, fragrance, rundown or top5.`);
+    throw new Error(`"${kind}" is not something I can create. Use whiskey, fragrance, rundown, top5 or news.`);
   }
-  const slug = slugify(name ?? '');
+  const base = slugify(name ?? '');
+  // News files start with their date, so they sort by day and two stories never collide.
+  const slug = base && kind === 'news' ? `${today}-${base}` : base;
   if (!slug) {
     throw new Error(`Give it a name in quotes, like: npm run new ${kind} "Lagavulin 16"`);
   }
@@ -188,6 +205,9 @@ if (isMain) {
     console.log('It is marked draft: it shows while you run "npm run dev" and never publishes.');
     if (kind === 'whiskey' || kind === 'fragrance') {
       console.log(`Photo: npm run photo ${slug} path/to/your-photo.jpg`);
+    }
+    if (kind === 'news') {
+      console.log('Set the category, the source and its address, then write one to three sentences.');
     }
     if (kind === 'top5') {
       console.log('A list ranked by score appears on the site once five reviews fit its rule.');
