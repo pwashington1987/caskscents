@@ -70,6 +70,9 @@ test('headlines are every current item, most recent story first', () => {
     today,
   );
   assert.deepEqual(view.headlines.map((r) => r.id), ['new', 'mid', 'announced-early']);
+  // A short list of headlines can say which ones are still to come.
+  assert.deepEqual(view.headlines.map((r) => r.upcoming), [false, false, true]);
+  assert.equal(view.comingUp[0].upcoming, true);
   assert.equal(view.empty, false);
 });
 
@@ -93,6 +96,7 @@ test('a row carries what the page prints', () => {
       when: day('2026-12-10').valueOf(),
       whenLabel: 'Dec 10',
       storyDate: day('2026-12-10').valueOf(),
+      upcoming: false,
     },
   );
 });

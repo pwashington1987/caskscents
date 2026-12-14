@@ -37,6 +37,8 @@ export type NewsRow = {
   when: Date;
   whenLabel: string;
   storyDate: Date;
+  /** A release whose day has not passed yet. */
+  upcoming: boolean;
 };
 
 export type NewsView = {
@@ -64,6 +66,8 @@ export function newsView(items: NewsItem[], world: World, today: Date): NewsView
     .map(({ id, data, text }) => {
       const when = data.releaseDate ?? data.date;
       return {
+        // Only something with a release date can be "coming up". A plain story dated today is simply the latest news.
+        upcoming: data.releaseDate !== undefined && wholeDay(data.releaseDate) >= now,
         id,
         title: data.title,
         text: text.replace(/\s+/g, ' ').trim(),
@@ -76,11 +80,8 @@ export function newsView(items: NewsItem[], world: World, today: Date): NewsView
       };
     });
 
-  // Only something with a release date can be "coming up". A plain story dated today is simply the latest news.
-  const dated = new Set(items.filter((item) => item.data.releaseDate).map((item) => item.id));
-  const comingUp = rows.filter((row) => dated.has(row.id) && wholeDay(row.when) >= now);
-  const upcoming = new Set(comingUp.map((row) => row.id));
-  const latest = rows.filter((row) => !upcoming.has(row.id) && now - wholeDay(row.when) <= NEWS_DAYS);
+  const comingUp = rows.filter((row) => row.upcoming);
+  const latest = rows.filter((row) => !row.upcoming && now - wholeDay(row.when) <= NEWS_DAYS);
 
   comingUp.sort((a, b) => a.when.valueOf() - b.when.valueOf());
   latest.sort((a, b) => b.when.valueOf() - a.when.valueOf());

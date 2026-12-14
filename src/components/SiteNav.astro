@@ -122,6 +122,7 @@ const isCurrent = (path: string) => here.startsWith(href(path));
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
   }
   .links a[aria-current='page'] {
     color: var(--bone);
@@ -182,7 +183,8 @@ const isCurrent = (path: string) => here.startsWith(href(path));
     border-top: 1px solid var(--rule);
   }
 
-  @media (max-width: 720px) {
+  /* Five links, search and the switch need room: below this width they fold into the menu. */
+  @media (max-width: 960px) {
     .desktop {
       display: none;
     }

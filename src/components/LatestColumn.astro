@@ -67,7 +67,7 @@ const empty = !rundown && reviews.length === 0 && news.length === 0;
               <a href={`${href(newsPath(world))}#${row.id}`}>
                 <span class="headline">{row.title}</span>
                 <span class="muted when">
-                  {row.whenLabel} · {row.source}
+                  {row.upcoming ? `Coming ${row.whenLabel}` : row.whenLabel} · {row.source}
                 </span>
               </a>
             </li>

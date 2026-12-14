@@ -124,7 +124,7 @@ const tagline = world === 'whiskey' ? 'What is in the glass' : 'What is on the s
                 <span class="number muted">{String(index + 1).padStart(2, '0')}</span>
                 <span class="display rundown-title">{row.title}</span>
                 <span class="muted count">
-                  {row.whenLabel} · {row.source}
+                  {row.upcoming ? `Coming ${row.whenLabel}` : row.whenLabel} · {row.source}
                 </span>
               </a>
             </li>
