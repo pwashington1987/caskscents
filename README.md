@@ -114,6 +114,28 @@ Use `review` (the review's file name) for a bottle you have reviewed, or `name` 
 
 Only a list's own page shows who is on it. The homepage, the list of lists, the feed and review pages show the title only.
 
+## News
+
+Each world has a news page (`/whiskey/news/` and `/fragrance/news/`) for what is happening and what is about to be released.
+
+**How the weekly round works.** Once a week a scheduled Claude task searches for news, checks each story at its source and sends you a numbered list of short items. Nothing is saved until you reply. Say "post 1, 3 and 4", "post all", "change 2 to say..." or "none". Only what you approve goes on the site. The task follows the brief in `docs/news-guide.md`: edit that file to change which outlets it prefers and what it skips.
+
+**What an item is.** One small file in `src/content/news/`: a headline, the source and its link, the date, and one to three sentences in fresh words (about 60 words; more than 75 stops the build). To add one by hand:
+
+```bash
+npm run new news "A distillery announces a new bottle"
+```
+
+To remove an item, delete its file.
+
+**How the page orders things.**
+
+- A release with a `releaseDate` of today or later shows under "Coming up", soonest first. On the day after, it moves down into "Latest".
+- "Latest" is newest first. An item leaves the page 90 days after its date. The file stays, so nothing is lost.
+- The site rebuilds itself once a day, so these dates stay right even when you have not changed anything.
+
+News never shows scores or opinions, and never copies a source's text or photos. Every item names its source and links to it.
+
 ## The About and scoring pages
 
 - **About.** Write your text in `src/content/pages/about.md`, under the settings block at the top. Plain paragraphs work; `## A heading` makes a heading. While that file has no text, the site has no About page and no link to it. As soon as it has text, the page appears at `/about/` and the footer links to it.
@@ -140,7 +162,7 @@ Until launch, the automatic build sets `PUBLIC_SHOW_DRAFTS=true` so the samples 
 
 ## What the automatic build does
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which:
+Every push to `main`, and once a day on its own, GitHub runs `.github/workflows/deploy.yml`, which:
 
 1. runs the tests and the template check
 2. builds the site and checks every link and share picture
