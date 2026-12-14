@@ -3,6 +3,12 @@ name: Build and deploy
 on:
   push:
     branches: [main]
+  # Once a day, so pages that depend on the date stay right without a push:
+  # a release moves from "Coming up" to "Latest" on its day, and news drops
+  # off after 90 days. (GitHub pauses this after 60 days with no changes to
+  # the repository; any push starts it again.)
+  schedule:
+    - cron: '17 9 * * *'
   workflow_dispatch:
 
 # The built site is published to the gh-pages branch, which is what
