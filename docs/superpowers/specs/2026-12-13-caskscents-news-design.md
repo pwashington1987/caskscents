@@ -1,7 +1,7 @@
 # CaskScents: News
 
 Date: 2026-12-13
-Status: waiting for the owner's approval
+Status: approved by the owner on 2026-12-13, and built. Two additions made while building: the site rebuilds once a day so the date rules stay right, and the top bar folds into its menu below 960 px now that it has five links. The weekly task is scheduled for Sundays at 6:39 pm Central.
 Size: a small feature on the site, plus one scheduled task that runs outside it.
 
 ## What it is for
